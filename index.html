@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Question</title>
+  <style>
+    :root { color-scheme: light; }
+    body{
+      margin:0; height:100vh; display:grid; place-items:center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: #ffffff;
+    }
+    .card{
+      width:min(520px, 92vw);
+      border:1px solid #e9e9e9;
+      border-radius:16px;
+      padding:28px 22px;
+      text-align:center;
+      box-shadow: 0 10px 30px rgba(0,0,0,.06);
+      position: relative;
+    }
+    h1{ margin:0 0 18px; font-size:34px; letter-spacing:-0.5px; }
+    .row{
+      display:flex; gap:14px; justify-content:center; align-items:center;
+      margin-top:10px;
+    }
+    button{
+      appearance:none;
+      border:1px solid #d9d9d9;
+      background:#fff;
+      padding:12px 18px;
+      border-radius:12px;
+      font-size:18px;
+      cursor:pointer;
+      transition: transform .08s ease, box-shadow .08s ease;
+      box-shadow: 0 6px 16px rgba(0,0,0,.06);
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:active{ transform: translateY(1px); box-shadow: 0 4px 10px rgba(0,0,0,.06); }
+
+    /* "No"는 도망가야 하니까 absolute로 */
+    #noBtn{
+      position:absolute;
+      left: 55%;
+      top: 62%;
+    }
+
+    .msg{
+      margin-top:18px;
+      min-height: 24px;
+      font-size:16px;
+      color:#333;
+      opacity:.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <h1>Are you gay?</h1>
+
+    <div class="row">
+      <button id="yesBtn" type="button">Yes</button>
+    </div>
+
+    <button id="noBtn" type="button">No</button>
+
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <script>
+    const card = document.getElementById('card');
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const msg = document.getElementById('msg');
+
+    // 도망가는 민감도(값이 클수록 더 멀리서도 도망)
+    const RUN_DISTANCE = 90; // px
+
+    // 카드 영역 안에서 랜덤 위치로 이동 (버튼이 밖으로 나가지 않게 clamp)
+    function moveNoButton() {
+      const cardRect = card.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      const padding = 12;
+      const maxX = cardRect.width - btnRect.width - padding;
+      const maxY = cardRect.height - btnRect.height - padding;
+
+      const x = Math.max(padding, Math.min(maxX, Math.random() * maxX));
+      const y = Math.max(padding, Math.min(maxY, Math.random() * maxY));
+
+      // card 기준 absolute 좌표
+      noBtn.style.left = x + "px";
+      noBtn.style.top  = y + "px";
+    }
+
+    // 포인터가 No 버튼에 가까워지면 도망
+    function onPointerMove(e) {
+      const btnRect = noBtn.getBoundingClientRect();
+      const cx = btnRect.left + btnRect.width / 2;
+      const cy = btnRect.top  + btnRect.height / 2;
+
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < RUN_DISTANCE) moveNoButton();
+    }
+
+    // 초기 위치 한 번 랜덤으로
+    moveNoButton();
+
+    document.addEventListener('mousemove', onPointerMove, { passive: true });
+    document.addEventListener('touchstart', () => moveNoButton(), { passive: true });
+
+    yesBtn.addEventListener('click', () => {
+      msg.textContent = "😄";
+    });
+
+    // 혹시라도 클릭되면(거의 불가) 반응
+    noBtn.addEventListener('click', () => {
+      msg.textContent = "Nice try.";
+    });
+
+    // 창 크기 바뀌면 버튼 위치 다시 조정
+    window.addEventListener('resize', moveNoButton);
+  </script>
+</body>
+</html>
